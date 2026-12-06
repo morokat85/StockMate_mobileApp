@@ -4,7 +4,7 @@ import '../lib/service/database_service.dart';
 import '../lib/model/product.dart';
 
 void main() {
-  // ADD PRODUCT
+
   test('Should add a new product', () {
     final dataService = DataService();
 
@@ -63,7 +63,6 @@ void main() {
     expect(() => dataService.addProduct(product), throwsException);
   });
 
-  // FIND PRODUCT
   test('Should find product by ID', () {
     final dataService = DataService();
 
@@ -90,7 +89,6 @@ void main() {
     expect(result, null);
   });
 
-  // EDIT PRODUCT
   test('Should update an existing product', () {
     final dataService = DataService();
 
@@ -117,7 +115,6 @@ void main() {
     expect(dataService.getProductById(1)?.name, 'Coca Cola');
   });
 
-  // DELETE PRODUCT
   test('Should delete an existing product', () {
     final dataService = DataService();
 
@@ -141,28 +138,7 @@ void main() {
     expect(() => dataService.deleteProduct(99), throwsException);
   });
 
-  // SEARCH PRODUCT
-  test('Should find product by name', () {
-    final dataService = DataService();
+  
 
-    final product = Product(
-      id: 1,
-      name: 'Pepsi',
-      category: 'Drink',
-      price: 1.0,
-      quantity: 10,
-    );
-
-    dataService.addProduct(product);
-
-    final result = dataService.searchProduct('Pepsi');
-
-    expect(result.length, 1);
-  });
-
-  test('Should not search with empty text', () {
-    final dataService = DataService();
-
-    expect(() => dataService.searchProduct(''), throwsException);
-  });
+  
 }

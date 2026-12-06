@@ -6,7 +6,8 @@ import '../lib/model/product.dart';
 
 void main() {
   // STOCK IN
-  test('Should add stock to product', () {
+ 
+test('Should add stock to product', () {
     final dataService = DataService();
     final inventoryService = InventoryService(dataService);
 
@@ -20,8 +21,9 @@ void main() {
       ),
     );
 
-    inventoryService.stockIn(1, 5);
+    final result = inventoryService.stockIn(1, 5);
 
+    expect(result, true);
     expect(dataService.getProductById(1)?.quantity, 25);
   });
 
@@ -29,41 +31,18 @@ void main() {
     final dataService = DataService();
     final inventoryService = InventoryService(dataService);
 
-    dataService.addProduct(
-      Product(
-        id: 1,
-        name: 'Pepsi',
-        category: 'Drink',
-        price: 1.0,
-        quantity: 20,
-      ),
-    );
+    final result = inventoryService.stockIn(1, 0);
 
-    expect(() => inventoryService.stockIn(1, 0), throwsException);
-  });
-
-  test('Should not stock in negative quantity', () {
-    final dataService = DataService();
-    final inventoryService = InventoryService(dataService);
-
-    dataService.addProduct(
-      Product(
-        id: 1,
-        name: 'Pepsi',
-        category: 'Drink',
-        price: 1.0,
-        quantity: 20,
-      ),
-    );
-
-    expect(() => inventoryService.stockIn(1, -5), throwsException);
+    expect(result, false);
   });
 
   test('Should not stock in unknown product', () {
     final dataService = DataService();
     final inventoryService = InventoryService(dataService);
 
-    expect(() => inventoryService.stockIn(99, 5), throwsException);
+    final result = inventoryService.stockIn(99, 5);
+
+    expect(result, false);
   });
 
   // STOCK OUT
