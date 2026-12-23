@@ -1,6 +1,8 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+
 import '../model/product.dart';
 import '../service/inventory_service.dart';
 import 'stock_movement_screen.dart';
@@ -54,8 +56,14 @@ class _ProductScreenState extends State<ProductScreen> {
         title: const Text('Delete product?'),
         content: Text('Are you sure you want to delete ${product.name}?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete'),
+          ),
         ],
       ),
     );
@@ -69,7 +77,10 @@ class _ProductScreenState extends State<ProductScreen> {
   void openStockMovement(Product product) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => StockMovementScreen(inventory: widget.inventory, product: product)),
+      MaterialPageRoute(
+        builder: (context) =>
+            StockMovementScreen(inventory: widget.inventory, product: product),
+      ),
     ).then((value) {
       refreshProducts();
     });
@@ -81,10 +92,9 @@ class _ProductScreenState extends State<ProductScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Products')),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: FloatingActionButton(
         onPressed: () => openProductForm(),
-        icon: const Icon(Icons.add),
-        label: const Text('Add product'),
+        child: const Icon(Icons.add),
       ),
       body: products.isEmpty
           ? const Center(child: Text('No products. Add your first product.'))
@@ -95,20 +105,36 @@ class _ProductScreenState extends State<ProductScreen> {
                 Product product = products[index];
                 bool isLow = product.quantity <= product.minimumStock;
                 return Card(
-                  margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 5,
+                  ),
                   child: ListTile(
                     title: Text(product.name),
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('${product.category} • \$${product.price.toStringAsFixed(2)}'),
-                        Text('Stock: ${product.quantity} • ${isLow ? "Low stock" : "In stock"}', style: TextStyle(color: isLow ? Colors.red : Colors.green)),
+                        Text(
+                          '${product.category} • \$${product.price.toStringAsFixed(2)}',
+                        ),
+                        Text(
+                          'Stock: ${product.quantity} • ${isLow ? "Low stock" : "In stock"}',
+                          style: TextStyle(
+                            color: isLow ? Colors.red : Colors.green,
+                          ),
+                        ),
                       ],
                     ),
                     leading: CircleAvatar(
-                      backgroundImage: product.imagePath == null ? null : FileImage(File(product.imagePath!)),
+                      backgroundImage: product.imagePath == null
+                          ? null
+                          : FileImage(File(product.imagePath!)),
                       child: product.imagePath == null
-                          ? Text(product.name.isEmpty ? '?' : product.name[0].toUpperCase())
+                          ? Text(
+                              product.name.isEmpty
+                                  ? '?'
+                                  : product.name[0].toUpperCase(),
+                            )
                           : null,
                     ),
                     trailing: PopupMenuButton<String>(
@@ -118,9 +144,18 @@ class _ProductScreenState extends State<ProductScreen> {
                         if (value == 'movement') openStockMovement(product);
                       },
                       itemBuilder: (context) => const [
-                        PopupMenuItem(value: 'movement', child: Text('Record stock movement')),
-                        PopupMenuItem(value: 'edit', child: Text('Edit product')),
-                        PopupMenuItem(value: 'delete', child: Text('Delete product')),
+                        PopupMenuItem(
+                          value: 'movement',
+                          child: Text('Record stock movement'),
+                        ),
+                        PopupMenuItem(
+                          value: 'edit',
+                          child: Text('Edit product'),
+                        ),
+                        PopupMenuItem(
+                          value: 'delete',
+                          child: Text('Delete product'),
+                        ),
                       ],
                     ),
                     onTap: () => openStockMovement(product),
@@ -154,11 +189,21 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
   void initState() {
     super.initState();
     Product? product = widget.product;
-    nameController = TextEditingController(text: product == null ? '' : product.name);
-    categoryController = TextEditingController(text: product == null ? '' : product.category);
-    priceController = TextEditingController(text: product == null ? '' : product.price.toString());
-    quantityController = TextEditingController(text: product == null ? '0' : product.quantity.toString());
-    minimumController = TextEditingController(text: product == null ? '5' : product.minimumStock.toString());
+    nameController = TextEditingController(
+      text: product == null ? '' : product.name,
+    );
+    categoryController = TextEditingController(
+      text: product == null ? '' : product.category,
+    );
+    priceController = TextEditingController(
+      text: product == null ? '' : product.price.toString(),
+    );
+    quantityController = TextEditingController(
+      text: product == null ? '0' : product.quantity.toString(),
+    );
+    minimumController = TextEditingController(
+      text: product == null ? '5' : product.minimumStock.toString(),
+    );
     selectedImagePath = product == null ? null : product.imagePath;
   }
 
@@ -188,8 +233,19 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
     int? quantity = int.tryParse(quantityController.text);
     int? minimum = int.tryParse(minimumController.text);
 
-    if (name == '' || category == '' || price == null || price < 0 || quantity == null || quantity < 0 || minimum == null || minimum < 0) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please enter valid information in every field.')));
+    if (name == '' ||
+        category == '' ||
+        price == null ||
+        price < 0 ||
+        quantity == null ||
+        quantity < 0 ||
+        minimum == null ||
+        minimum < 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter valid information in every field.'),
+        ),
+      );
       return;
     }
 
@@ -217,29 +273,58 @@ class _ProductFormDialogState extends State<ProductFormDialog> {
               onTap: choosePicture,
               child: CircleAvatar(
                 radius: 45,
-                backgroundImage: selectedImagePath == null ? null : FileImage(File(selectedImagePath!)),
-                child: selectedImagePath == null ? const Icon(Icons.add_a_photo, size: 30) : null,
+                backgroundImage: selectedImagePath == null
+                    ? null
+                    : FileImage(File(selectedImagePath!)),
+                child: selectedImagePath == null
+                    ? const Icon(Icons.add_a_photo, size: 30)
+                    : null,
               ),
             ),
             const SizedBox(height: 8),
             const Text('Tap to add product picture'),
             const SizedBox(height: 16),
-            TextField(controller: nameController, decoration: const InputDecoration(labelText: 'Product name')),
+            TextField(
+              controller: nameController,
+              decoration: const InputDecoration(labelText: 'Product name'),
+            ),
             const SizedBox(height: 10),
-            TextField(controller: categoryController, decoration: const InputDecoration(labelText: 'Category')),
+            TextField(
+              controller: categoryController,
+              decoration: const InputDecoration(labelText: 'Category'),
+            ),
             const SizedBox(height: 10),
-            TextField(controller: priceController, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Price')),
+            TextField(
+              controller: priceController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Price'),
+            ),
             if (widget.product == null) ...[
               const SizedBox(height: 10),
-              TextField(controller: quantityController, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Opening stock quantity')),
+              TextField(
+                controller: quantityController,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Opening stock quantity',
+                ),
+              ),
             ],
             const SizedBox(height: 10),
-            TextField(controller: minimumController, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Low-stock threshold')),
+            TextField(
+              controller: minimumController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'Low-stock threshold',
+              ),
+            ),
           ],
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
         FilledButton(onPressed: saveProduct, child: const Text('Save')),
       ],
     );

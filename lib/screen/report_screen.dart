@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+
 import '../service/inventory_service.dart';
 
 class ReportScreen extends StatefulWidget {
   final InventoryService inventory;
   const ReportScreen({super.key, required this.inventory});
 
-  @override
+@override
   State<ReportScreen> createState() => _ReportScreenState();
 }
 
@@ -29,7 +30,9 @@ class _ReportScreenState extends State<ReportScreen> {
 
   @override
   Widget build(BuildContext context) {
-    Map<String, dynamic> report = widget.inventory.monthlySummary(selectedMonth);
+    Map<String, dynamic> report = widget.inventory.monthlySummary(
+      selectedMonth,
+    );
     String monthName = _getMonthName(selectedMonth.month);
 
     return Scaffold(
@@ -37,20 +40,46 @@ class _ReportScreenState extends State<ReportScreen> {
       body: ListView(
         padding: const EdgeInsets.all(18),
         children: [
-          Card(child: ListTile(
-            title: const Text('Selected month'),
-            subtitle: Text('$monthName ${selectedMonth.year}'),
-            trailing: IconButton(onPressed: chooseMonth, icon: const Icon(Icons.calendar_month)),
-          )),
+          Card(
+            child: ListTile(
+              title: const Text('Selected month'),
+              subtitle: Text('$monthName ${selectedMonth.year}'),
+              trailing: IconButton(
+                onPressed: chooseMonth,
+                icon: const Icon(Icons.calendar_month),
+              ),
+            ),
+          ),
           const SizedBox(height: 12),
-          _reportRow('Total stock received', '${report['stockIn']} units', Colors.green),
-          _reportRow('Total stock sold / removed', '${report['stockOut']} units', Colors.deepOrange),
-          _reportRow('Registered products now', '${report['totalProducts']}', Colors.blue),
-          _reportRow('Low-stock products now', '${report['lowStockCount']}', Colors.orange),
+          _reportRow(
+            'Total stock received',
+            '${report['stockIn']} units',
+            Colors.green,
+          ),
+          _reportRow(
+            'Total stock sold / removed',
+            '${report['stockOut']} units',
+            Colors.deepOrange,
+          ),
+          _reportRow(
+            'Registered products now',
+            '${report['totalProducts']}',
+            Colors.blue,
+          ),
+          _reportRow(
+            'Low-stock products now',
+            '${report['lowStockCount']}',
+            Colors.orange,
+          ),
           const SizedBox(height: 18),
-          const Text('How to read this report', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          const Text(
+            'How to read this report',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 8),
-          const Text('Stock received and stock sold/removed are totals recorded during the selected month. Product count and low-stock count show the current inventory, not historical month-end values.'),
+          const Text(
+            'Stock received and stock sold/removed are totals recorded during the selected month. Product count and low-stock count show the current inventory, not historical month-end values.',
+          ),
         ],
       ),
     );
@@ -72,9 +101,14 @@ class _ReportScreenState extends State<ReportScreen> {
   }
 
   Widget _reportRow(String label, String value, Color color) {
-    return Card(child: ListTile(
-      title: Text(label),
-      trailing: Text(value, style: TextStyle(fontWeight: FontWeight.bold, color: color)),
-    ));
+    return Card(
+      child: ListTile(
+        title: Text(label),
+        trailing: Text(
+          value,
+          style: TextStyle(fontWeight: FontWeight.bold, color: color),
+        ),
+      ),
+    );
   }
 }
