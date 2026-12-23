@@ -1,91 +1,177 @@
 import '../model/product.dart';
-import 'database_service.dart';
 import '../model/stock_transaction.dart';
 
+
 class InventoryService {
-  final DataService dataService;
+
+  List<Product> products = [];
   List<StockTransaction> transactions = [];
 
-  InventoryService(this.dataService);
+  int nextProductId = 1;
+  int nextTransactionId = 1;
 
-  bool stockIn(int productId, int quantity) {
+  List<Product> getProducts() {
+    return products;
+
+  }
+
+  List<StockTransaction> getTransactions() {
+    return transactions;
+    
+  }
+
+  bool addProduct(Product product) {
+    if (product.name == '' ||
+        product.price < 0 ||
+        product.quantity < 0 ||
+        product.minimumStock < 0) {
+      return false;
+    }
+
+    Product newProduct = Product(
+      id: nextProductId,
+      name: product.name,
+      category: product.category,
+      price: product.price,
+      quantity: product.quantity,
+      minimumStock: product.minimumStock,
+      imagePath: product.imagePath,
+    );
+
+    products.add(newProduct);
+    nextProductId = nextProductId + 1;
+    return true;
+  }
+
+  bool updateProduct(Product updatedProduct) {
+    for (int i = 0; i < products.length; i++) {
+      if (products[i].id == updatedProduct.id) {
+        if (updatedProduct.name == '' ||
+            updatedProduct.price < 0 ||
+            updatedProduct.minimumStock < 0) {
+          return false;
+        }
+
+        products[i].name = updatedProduct.name;
+        products[i].category = updatedProduct.category;
+        products[i].price = updatedProduct.price;
+        products[i].minimumStock = updatedProduct.minimumStock;
+        products[i].imagePath = updatedProduct.imagePath;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  bool deleteProduct(int id) {
+    for (int i = 0; i < products.length; i++) {
+      if (products[i].id == id) {
+        products.removeAt(i);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  bool recordMovement({
+    required int productId,
+    required int quantity,
+    required String type,
+    String note = '',
+  }) {
     if (quantity <= 0) {
       return false;
     }
 
-    final product = dataService.getProductById(productId);
-
-    if (product == null) {
+    if (type != 'IN' && type != 'OUT') {
       return false;
     }
 
-    final updatedProduct = Product(
-      id: product.id,
-      name: product.name,
-      category: product.category,
-      price: product.price,
-      quantity: product.quantity + quantity,
-    );
+    for (int i = 0; i < products.length; i++) {
+      if (products[i].id == productId) {
+        if (type == 'OUT' && products[i].quantity < quantity) {
+          return false;
+        }
 
-    dataService.updateProduct(updatedProduct);
+        if (type == 'IN') {
+          products[i].quantity = products[i].quantity + quantity;
+        } else {
+          products[i].quantity = products[i].quantity - quantity;
+        }
 
-    transactions.add(
-      StockTransaction(
-        productId: productId,
-        quantity: quantity,
-        type: 'Stock-In',
-        date: DateTime.now(),
-      ),
-    );
+        StockTransaction transaction = StockTransaction(
+          id: nextTransactionId,
+          productId: products[i].id,
+          productName: products[i].name,
+          quantity: quantity,
+          type: type,
+          createdAt: DateTime.now(),
+          note: note,
+        );
 
-    return true;
+        transactions.add(transaction);
+        nextTransactionId = nextTransactionId + 1;
+        return true;
+      }
+    }
+    return false;
   }
 
-  bool stockOut(int productId, int quantity) {
-    if (quantity <= 0) {
-      return false;
+  List<Product> getLowStockProducts() {
+    List<Product> lowProducts = [];
+    for (int i = 0; i < products.length; i++) {
+      if (products[i].quantity <= products[i].minimumStock) {
+        lowProducts.add(products[i]);
+      }
     }
-
-    final product = dataService.getProductById(productId);
-
-    if (product == null) {
-      return false;
-    }
-
-    if (product.quantity < quantity) {
-      return false;
-    }
-
-    final updatedProduct = Product(
-      id: product.id,
-      name: product.name,
-      category: product.category,
-      price: product.price,
-      quantity: product.quantity - quantity,
-    );
-
-    dataService.updateProduct(updatedProduct);
-
-    transactions.add(
-      StockTransaction(
-        productId: productId,
-        quantity: quantity,
-        type: 'Stock-Out',
-        reason: 'Sold',
-        date: DateTime.now(),
-      ),
-    );
-
-    return true;
+    return lowProducts;
   }
 
-  int getCurrentStock(int productId) {
-    final product = dataService.getProductById(productId);
+  int getTotalStock() {
+    int total = 0;
+    for (int i = 0; i < products.length; i++) {
+      total = total + products[i].quantity;
+    }
+    return total;
+  }
 
-    if (product == null) {
-      return 0;
+  Map<String, int> movementTotals() {
+    int stockIn = 0;
+    int stockOut = 0;
+
+    for (int i = 0; i < transactions.length; i++) {
+      if (transactions[i].type == 'IN') {
+        stockIn = stockIn + transactions[i].quantity;
+      } else if (transactions[i].type == 'OUT') {
+        stockOut = stockOut + transactions[i].quantity;
+      }
     }
 
-    return product.quantity;
+    return {'stockIn': stockIn, 'stockOut': stockOut};
+  }
+
+  Map<String, dynamic> monthlySummary(DateTime month) {
+    int stockIn = 0;
+    int stockOut = 0;
+
+    for (int i = 0; i < transactions.length; i++) {
+      if (transactions[i].createdAt.year == month.year &&
+          transactions[i].createdAt.month == month.month) {
+        if (transactions[i].type == 'IN') {
+          stockIn = stockIn + transactions[i].quantity;
+        } else if (transactions[i].type == 'OUT') {
+          stockOut = stockOut + transactions[i].quantity;
+        }
+      }
+    }
+
+    return {
+      'month': month,
+      'stockIn': stockIn,
+      'stockOut': stockOut,
+      'totalProducts': products.length,
+      'totalStock': getTotalStock(),
+      'lowStockCount': getLowStockProducts().length,
+    };
   }
 }

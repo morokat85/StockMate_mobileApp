@@ -1,15 +1,27 @@
+
 class Product {
-  final int? id;
-  final String name;
-  final String category;
-  final double price;
-  final int quantity;
+  final int id;
+  String name;
+  String category;
+  double price;
+  int quantity;
+  int minimumStock;
+  String? imagePath;
 
   Product({
-    this.id,
+    required this.id,
     required this.name,
     required this.category,
     required this.price,
     required this.quantity,
+    this.minimumStock = 5,
+    this.imagePath,
   });
+
+  bool get isLowStock {
+    if (quantity <= minimumStock) {
+      return true;
+    }
+    return false;
+  }
 }
