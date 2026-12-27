@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../model/product.dart';
-import '../service/inventory_service.dart';
+import '../../model/product.dart';
+import '../../service/inventory_service.dart';
 
 
 class StockMovementScreen extends StatefulWidget {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../service/inventory_service.dart';
+import '../../service/inventory_service.dart';
 
 class ReportScreen extends StatefulWidget {
   final InventoryService inventory;

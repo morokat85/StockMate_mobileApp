@@ -1,9 +1,9 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
-import '../model/product.dart';
-import '../model/stock_transaction.dart';
-import '../service/inventory_service.dart';
+import '../../model/product.dart';
+import '../../model/stock_transaction.dart';
+import '../../service/inventory_service.dart';
 
 
 class AnalyticsScreen extends StatefulWidget {

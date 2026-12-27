@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../model/product.dart';
-import '../service/inventory_service.dart';
+import '../../model/product.dart';
+import '../../service/inventory_service.dart';
 import 'stock_movement_screen.dart';
 
 class ProductScreen extends StatefulWidget {

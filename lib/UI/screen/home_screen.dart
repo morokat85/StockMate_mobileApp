@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../model/product.dart';
-import '../service/inventory_service.dart';
-import '../UI/app_bottom_navigation.dart';
+import '../../model/product.dart';
+import '../../service/inventory_service.dart';
+import '../widget/button/app_bottom_navigation.dart';
 import 'analytics_screen.dart';
 import 'product_screen.dart';
 import 'report_screen.dart';
